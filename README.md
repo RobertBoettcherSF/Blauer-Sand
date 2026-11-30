@@ -1,9 +1,6 @@
 # Blauer-Sand
 Ada SPARK implementation of self-organizing, biophoton-responsive sand for sustainable habitats. A vision of device-free, intuitive technology.
 
-# BlauerSand
-
-**Ada SPARK implementation of self-organizing, biophoton-responsive sand for sustainable habitats.**
 Inspired by a dream: A field of blue sand that shapes itself into furniture, walls, or shields in response to human presence—no external devices required.
 
 ---
