@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blauer Sand — Ada SPARK Programmable Matter</title>
+  <style>
+    :root {
+      --bg: #050814;
+      --panel: #0b1226;
+      --panel-border: #1b2c55;
+      --text: #e6eefc;
+      --muted: #8ea6d8;
+      --accent: #2c7bff;
+      --accent-bright: #5ca8ff;
+      --sand: #1a5cff;
+      --sand-glow: #42a0ff;
+      --danger: #d9534f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #0d1838 0%, var(--bg) 70%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      background: rgba(11, 18, 38, 0.92);
+      border-bottom: 1px solid var(--panel-border);
+    }
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      letter-spacing: 0.03em;
+      color: var(--accent-bright);
+    }
+    .stamp {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.75rem;
+      color: var(--muted);
+      background: #0f1a38;
+      border: 1px solid var(--panel-border);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    button {
+      background: #132145;
+      color: var(--text);
+      border: 1px solid #263e78;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button:hover {
+      background: #1b2f61;
+      border-color: var(--accent-bright);
+    }
+    button.active {
+      background: var(--accent);
+      border-color: var(--accent-bright);
+      color: #fff;
+      font-weight: 600;
+    }
+    .lang-btn { padding: 4px 7px; font-size: 0.85rem; }
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      gap: 14px;
+      padding: 14px 16px;
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .stage-wrap {
+      background: #040712;
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      cursor: crosshair;
+      background: #030610;
+    }
+    .hint-bar {
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      background: #080f22;
+      border-top: 1px solid var(--panel-border);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .section-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 0 0 6px 0;
+    }
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+    }
+    .stat-box {
+      background: #070d1e;
+      border: 1px solid #18274d;
+      border-radius: 6px;
+      padding: 6px 8px;
+    }
+    .stat-label { color: var(--muted); display: block; font-size: 0.68rem; }
+    .stat-val { color: var(--accent-bright); font-weight: 600; }
+    .slot-list {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+    .slot-btn {
+      font-size: 0.74rem;
+      padding: 5px 4px;
+      text-align: center;
+    }
+    footer {
+      padding: 8px 16px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-align: center;
+      border-top: 1px solid var(--panel-border);
+      background: rgba(8, 13, 28, 0.85);
+    }
+    #debug-toast {
+      position: fixed;
+      bottom: 14px;
+      right: 14px;
+      background: #0f1f44;
+      border: 1px solid var(--accent-bright);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      display: none;
+      z-index: 20;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1 data-i18n="title">Blauer Sand</h1>
+      <span class="stamp" id="version-stamp">blauer-sand-0.1.0</span>
+    </div>
+    <div class="top-controls">
+      <button class="lang-btn active" data-lang="en-GB" title="English (UK)">🇬🇧 EN</button>
+      <button class="lang-btn" data-lang="de" title="Deutsch">🇩🇪 DE</button>
+      <button class="lang-btn" data-lang="es" title="Español">🇪🇸 ES</button>
+      <button class="lang-btn" data-lang="fr" title="Français">🇫🇷 FR</button>
+      <button id="btn-sound" data-i18n="soundOff">Sound off</button>
+      <button id="btn-debug" data-i18n="debug">Debug (F9)</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="stage-wrap">
+      <canvas id="scene" width="900" height="540" aria-label="Blauer Sand canyon simulation"></canvas>
+      <div class="hint-bar">
+        <span data-i18n="hint">Click the blue sand patch to manifest your chosen shape by will.</span>
+        <span id="hover-coord">—</span>
+      </div>
+    </div>
+
+    <aside class="panel">
+      <div>
+        <h2 class="section-title" data-i18n="sceneTitle">Scene & Playback</h2>
+        <div class="btn-row">
+          <button id="btn-leitmotif" class="active" data-i18n="leitmotif">Leitmotif</button>
+          <button id="btn-dissolve" data-i18n="dissolve">Dissolve</button>
+          <button id="btn-play" data-i18n="pause">Pause</button>
+          <button id="btn-step" data-i18n="step">+1 Step</button>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="section-title" data-i18n="shapeTitle">Intend a Shape</h2>
+        <div class="btn-grid" id="shape-buttons">
+          <button data-shape="1" class="active" data-i18n="shapeLounger">Lounger</button>
+          <button data-shape="2" data-i18n="shapeBench">Bench</button>
+          <button data-shape="3" data-i18n="shapeTable">Table</button>
+          <button data-shape="4" data-i18n="shapeShelter">Shelter</button>
+          <button data-shape="5" data-i18n="shapeWall">Wall</button>
+          <button data-shape="0" data-i18n="shapeFlat">Flatten</button>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="section-title" data-i18n="orientTitle">Orientation</h2>
+        <div class="btn-row" id="orient-buttons">
+          <button data-orient="0" class="active">N</button>
+          <button data-orient="1">E</button>
+          <button data-orient="2">S</button>
+          <button data-orient="3">W</button>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="section-title" data-i18n="slotsTitle">Slots (1–6 Human / AI)</h2>
+        <div class="slot-list" id="slot-buttons"></div>
+      </div>
+
+      <div>
+        <h2 class="section-title" data-i18n="telemetryTitle">Ada SPARK Kernel</h2>
+        <div class="stats">
+          <div class="stat-box"><span class="stat-label" data-i18n="tick">Tick</span><span class="stat-val" id="st-tick">0</span></div>
+          <div class="stat-box"><span class="stat-label" data-i18n="grains">Total grains</span><span class="stat-val" id="st-grains">0</span></div>
+          <div class="stat-box"><span class="stat-label" data-i18n="formed">Formed</span><span class="stat-val" id="st-formed">0%</span></div>
+          <div class="stat-box"><span class="stat-label" data-i18n="hash">State hash</span><span class="stat-val" id="st-hash">—</span></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    <span data-i18n="footer">Running compiled Ada SPARK WebAssembly kernel. Press F9 or Debug to download a diagnostic report.</span>
+  </footer>
+
+  <div id="debug-toast"></div>
+
+  <script>
+  (() => {
+    const VERSION_STAMP = "blauer-sand-0.1.0";
+    const WASM_B64 = "AGFzbQEAAAABQQtgA39/fwBgA39/fwF/YAAAYAF/AX9gBX9/f39/AX9gAAF/YAR/f39/AX9gAn9/AX9gBH9/f38AYAF/AGACf38AAzEwAAECAgMEBQUGAQUFBQUFBQUFBwcHAwMDAwMDAwMDAwUDBwUECAkKCgAKBwcBBwEBBQMBACAGCAF/AUGA2xALB+IEIgZtZW1vcnkCABFic19pbml0X2xlaXRtb3RpZgACDWJzX2luaXRfZW1wdHkAAwdic19zdGVwAAQPYnNfY21kX21hbmlmZXN0AAUPYnNfY21kX2Rpc3NvbHZlAAYWYnNfY21kX3Jlc2V0X2xlaXRtb3RpZgAHD2JzX2NtZF9zZXRfc2xvdAAIEmJzX2NtZF9tb3ZlX3BlcnNvbgAJCWJzX2dyaWRfdwAKCWJzX2dyaWRfaAALDGJzX21heF9zbG90cwAMEGJzX21heF9tYW5pZmVzdHMADQtic19nZXRfdGljawAOE2JzX2dldF90b3RhbF9ncmFpbnMADxRic19nZXRfZm9ybWF0aW9uX3BjdAAQC2JzX2dldF9oYXNoABEMYnNfZ2V0X2dyYWluABINYnNfZ2V0X3RhcmdldAATC2JzX2luX3BhdGNoABQTYnNfZ2V0X3Nsb3RfY29udHJvbAAVDWJzX2dldF9zbG90X3gAFg1ic19nZXRfc2xvdF95ABcTYnNfZ2V0X3Nsb3RfcG9zdHVyZQAYFmJzX2dldF9tYW5pZmVzdF9hY3RpdmUAGRVic19nZXRfbWFuaWZlc3Rfc2hhcGUAGhFic19nZXRfbWFuaWZlc3RfeAAbEWJzX2dldF9tYW5pZmVzdF95ABwWYnNfZ2V0X21hbmlmZXN0X29yaWVudAAdFWJzX2dldF9tYW5pZmVzdF9vd25lcgAeDGJzX3NlcmlhbGl6ZQAfC2JzX2J1Zl9ieXRlACAPYnNfc2V0X2J1Zl9ieXRlACEOYnNfZGVzZXJpYWxpemUAIgr2bDDjCQEHf0EAIQMgAUEMakEAQfUPEK+AgIAAGiABQcKmATsAACABQQA6AAMgASAAKAIAOgACIAEgACkCBDcABCABIAAgBBCrgICAADYADCAAQQxqIQVBESEEA0AgASAEIgZqIQcgBSEEQQAhCANAIAcgCGoiCUF/aiAEKAIAOgAAIAkgBEEEaigCADoAACAJQQFqIARBCGooAgA6AAAgCUECaiAEQQxqKAIAOgAAIARBEGohBCAIQQRqIghBKEcNAAsgBUGgAWohBSAGIAhqIQQgA0EXRyEJIANBAWohAyAJDQALIAYgCGohAyAAQYweaiEFQQAhBgNAIAEgA2ohByAFIQRBACEIA0AgByAIaiIJQX9qIAQoAgA6AAAgCSAEQQRqKAIAOgAAIAlBAWogBEEIaigCADoAACAJQQJqIARBDGooAgA6AAAgBEEQaiEEIAhBBGoiCEEoRw0ACyAFQaABaiEFIAMgCGohAyAGQRdHIQQgBkEBaiEGIAQNAAsgByAIaiIHIABBmDxqKAIAOgACIAcgAEGUPGooAgA6AAEgByAAQZA8aigCADoAACAHQQNqIABBnDxqKAIAOgAAIAdBCWogAEG0PGooAgA6AAAgB0EIaiAAQbA8aigCADoAACAHQQdqIABBrDxqKAIAOgAAIAdBBmogAEGoPGooAgA6AAAgB0EPaiAAQcw8aigCADoAACAHQQ5qIABByDxqKAIAOgAAIAdBDWogAEHEPGooAgA6AAAgB0EMaiAAQcA8aigCADoAACAHQX9qIAAtAIw8OgAAIAdBBGogAEGgPGotAAA6AAAgB0EFaiAAQaQ8ai0AADoAACAHQQpqIABBuDxqLQAAOgAAIAdBC2ogAEG8PGotAAA6AAAgB0EQaiAAQdA8ai0AADoAACAHQRFqIABB1DxqLQAAOgAAIAdBFWogAEHkPGooAgA6AAAgB0EUaiAAQeA8aigCADoAACAHQRNqIABB3DxqKAIAOgAAIAdBEmogAEHYPGooAgA6AAAgB0EWaiAAQeg8ai0AADoAACAHQRdqIABB7DxqLQAAOgAAIAdBG2ogAEH8PGooAgA6AAAgB0EaaiAAQfg8aigCADoAACAHQRlqIABB9DxqKAIAOgAAIAdBGGogAEHwPGooAgA6AAAgB0EcaiAAQYA9ai0AADoAACAHQR1qIABBhD1qLQAAOgAAIAdBIWogAEGUPWooAgA6AAAgB0EgaiAAQZA9aigCADoAACAHQR9qIABBjD1qKAIAOgAAIAdBHmogAEGIPWooAgA6AAAgB0EiaiAAQZg9ai0AADoAACAAQZw9aiEEQQAhCANAIAcgCGoiCUEjaiAELQAAQQBHOgAAIAlBJGogBEEEaigCADoAACAJQSVqIARBCGotAAA6AAAgCUEmaiAEQQxqKAIAOgAAIAlBJ2ogBEEQaigCADoAACAJQShqIARBFGotAAA6AAAgBEEYaiEEIAhBBmoiCEHIAEcNAAsgByAIakEjaiAAKAK8PzoAAEHFu/KIeCEIQQAhBAJAA0AgCCABIARqIgktAABzQZODgAhsIQggBEH8D0YNASAIIAlBAWotAABzQZODgAhsIAlBAmotAABzQZODgAhsIAlBA2otAABzQZODgAhsIQggBEEEaiEEDAALCyABIAg2AP0PC90NAQ1/IAFBATYCAEEAIQMgAUEEakEAQYg8EK+AgIAAGiABQYw8akGAiICAAEGQARCugICAABogAUG0PWpBADoAACABQaQ9akEAOgAAIAFBoD1qQQE2AgAgAUEAOgCcPSABQag9akIANwIAIAFBsD1qQQA6AAAgAUHMPWpBADoAACABQbw9akEAOgAAIAFBuD1qQQE2AgAgAUHAPWpCADcCACABQcg9akEAOgAAIAFB5D1qQQA6AAAgAUHUPWpBADoAACABQdA9akEBNgIAIAFB2D1qQgA3AgAgAUHgPWpBADoAACABQfw9akEAOgAAIAFB7D1qQQA6AAAgAUHoPWpBATYCACABQfg9akEAOgAAIAFB8D1qQgA3AgAgAUGAPmpBATYCACABQZQ+akEAOgAAIAFBhD5qQQA6AAAgAUGIPmpCADcCACABQZA+akEAOgAAIAFBmD5qQQE2AgAgAUGsPmpBADoAACABQZw+akEAOgAAIAFBoD5qQgA3AgAgAUGoPmpBADoAACABQbA+akEBNgIAIAFBxD5qQQA6AAAgAUG0PmpBADoAACABQcA+akEAOgAAIAFBuD5qQgA3AgAgAUHIPmpBATYCACABQcw+akEAOgAAIAFB3D5qQQA6AAAgAUHYPmpBADoAACABQdA+akIANwIAIAFB9D5qQQA6AAAgAUHkPmpBADoAACABQeA+akEBNgIAIAFB8D5qQQA6AAAgAUHoPmpCADcCACABQYw/akEAOgAAIAFB/D5qQQA6AAAgAUH4PmpBATYCACABQYg/akEAOgAAIAFBgD9qQgA3AgAgAUGkP2pBADoAACABQZQ/akEAOgAAIAFBkD9qQQE2AgAgAUGYP2pCADcCACABQaA/akEAOgAAIAFBqD9qQQE2AgAgAUGsP2pBADoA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NgIAIABBqD1qQgA3AwAgAEGwPWpBADoAACAAQcw9akEAOgAAIABBvD1qQQA6AAAgAEG4PWpBATYCACAAQcA9akIANwMAIABByD1qQQA6AAAgAEHkPWpBADoAACAAQdQ9akEAOgAAIABB0D1qQQE2AgAgAEHYPWpCADcDACAAQeA9akEAOgAAIABB/D1qQQA6AAAgAEHsPWpBADoAACAAQeg9akEBNgIAIABBADoAnD0gAEH4PWpBADoAACAAQfA9akIANwMAIABBgD5qQQE2AgAgAEGUPmpBADoAACAAQYQ+akEAOgAAIABBiD5qQgA3AwAgAEGQPmpBADoAACAAQZg+akEBNgIAIABBrD5qQQA6AAAgAEGcPmpBADoAACAAQaA+akIANwMAIABBqD5qQQA6AAAgAEGwPmpBATYCACAAQcQ+akEAOgAAIABBtD5qQQA6AAAgAEHAPmpBADoAACAAQbg+akIANwMAIABByD5qQQE2AgAgAEHMPmpBADoAACAAQdw+akEAOgAAIABB2D5qQQA6AAAgAEHQPmpCADcDACAAQfQ+akEAOgAAIABB5D5qQQA6AAAgAEHgPmpBATYCACAAQfA+akEAOgAAIABB6D5qQgA3AwAgAEGMP2pBADoAACAAQfw+akEAOgAAIABB+D5qQQE2AgAgAEGIP2pBADoAACAAQYA/akIANwMAIABBpD9qQQA6AAAgAEGUP2pBADoAACAAQZA/akEBNgIAIABBmD9qQgA3AwAgAEGgP2pBADoAACAAQag/akEBNgIAIABBrD9qQQA6AAAgAEG4P2pBADoAACAAQbA/akIANwMAIABBATYCvD8CQEHxyoCAACAAIAAQgYCAgABB/wFxRQ0AQbCLgIAAIABBwD8QroCAgAAaQQBBAToA8MqAgABBASEBCyAAQcA/aiSAgICAACABC4EDAQJ/QQAhBQJAAkAgAUGAgICAeEYNACACQYCAgIB4Rg0AIAIhBgJAAkACQAJAIANB/wFxQX9qDgMAAQIDC0EAIAFrIQYgAiEBDAILQQAgAmshBkEAIAFrIQEMAQsgASEGQQAgAmshAQsgBiAGQR91IgJzIAJrIQMgASABQR91IgJzIAJrIQICQAJAAkACQAJAIABB/wFxQX9qDgUAAQIDBAULIAJBAksNBCADQQNLDQRCjqi4gMHDCCAGQQJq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IAAgATYCCAs9ACAAEKWAgIAAIABBoDxqQQE6AAAgAEGYPGpCk4CAgOABNwIAIABBkDxqQpOAgICwAjcCACAAQQE6AIw8C/sCACAAEKWAgIAAIABBBDYCvD8gAEHgPWpBADoAACAAQdg9akKcgICA0AE3AgAgAEHUPWpBAToAACAAQdA9akEDNgIAIABBzD1qQQE6AAAgAEHIPWpBADoAACAAQcA9akKSgICA0AE3AgAgAEG8PWpBAToAACAAQbg9akECNgIAIABBtD1qQQE6AAAgAEGwPWpBADoAACAAQag9akKMgICA0AE3AgAgAEGkPWpBAToAACAAQaA9akEBNgIAIABBAToAnD0gAEHQPGpBADoAACAAQcg8akKcgICA0AE3AgAgAEHAPGpCnoCAgOACNwIAIABBvDxqQQI6AAAgAEG4PGpBADoAACAAQbA8akKSgICA0AE3AgAgAEGoPGpCkoCAgPACNwIAIABBpDxqQQI6AAAgAEGgPGpBADoAACAAQZg8akKMgICA0AE3AgAgAEGQPGpCioCAgOACNwIAIABBAToAjDwgAEGcPWogACgCCCAAQYweaiAAEKSAgIAAC9gRAQV/IAAoAgghAwJAAkACQAJAAkACQAJAAkAgAS0AAEF/ag4FAAECBAMHCyAAQfw9akEAOgAAIABB7D1qQQA6AAAgAEHoPWpBATYCACAAQeQ9akEAOgAAIABB8D1qQgA3AgAgAEH4PWpBADoAACAAQZQ+akEAOgAAIABBhD5qQQA6AAAgAEGAPmpBATYCACAAQYg+akIANwIAIABBkD5qQQA6AAAgAEGsPmpBADoAACAAQZw+akEAOgAAIABBmD5qQQE2AgAgAEGgPmpCADcCACAAQag+akEAOgAAIABBsD5qQQE2AgAgAEG0PmpBADoAACAAQcQ+akEAOgAAIABBwD5qQQA6AAAgAEG4PmpCADcCACAAQcg+akEBNgIAIABB3D5qQQA6AAAgAEHMPmpBADoAACAAQdA+akIANwIAIABB2D5qQQA6AAAgAEHgPmpBATYCACAAQfQ+akEAOgAAIABB5D5qQQA6AAAgAEHoPmpCADcCACAAQfA+akEAOgAAIABB+D5qQQE2AgAgAEGMP2pBADoAACAAQfw+akEAOgAAIABBiD9qQQA6AAAgAEGAP2pCADcCACAAQZA/akEBNgIAIABBlD9qQQA6AAAgAEGkP2pBADoAACAAQaA/akEAOgAAIABBmD9qQgA3AgAgAEGsP2pBADoAACAAQag/akEBNgIAIABBuD9qQQA6AAAgAEGwP2pCADcCACAAQYw8akGgioCAAEGQARCugICAABogAEEENgK8PyAAQeA9akEAOgAAIABB2D1qQpyAgIDQATcCACAAQdQ9akEBOgAAIABB0D1qQQM2AgAgAEHMPWpBAToAACAAQcg9akEAOgAAIABBwD1qQpKAgIDQATcCACAAQbw9akEBOgAAIABBuD1qQQI2AgAgAEG0PWpBAToAACAAQbA9akEAOgAAIABBqD1qQoyAgIDQATcCACAAQaQ9akEBOgAAIABBoD1qQQE2AgAgAEEBOgCcPSAAQdA8akEAOgAAIABByDxqQpyAgIDQATcCACAAQcA8akKegICA4AI3AgAgAEG8PGpBAjoAACAAQbg8akEAOgAAIABBsDxqQpKAgIDQATcCACAAQag8akKSgICA8AI3AgAgAEGkPGpBAjoAACAAQaA8akEAOgAAIABBmDxqQoyAgIDQATcCACAAQZA8akKKgICA4AI3AgAgAEEBOgCMPCAAQZw9aiADIABBjB5qIAAQpICAgAAMBgsgAEEAOgCcPSAAQbQ9akEAOgAAIABBpD1qQQA6AAAgAEGgPWpBATYCACAAQag9akIANwIAIABBsD1qQQA6AAAgAEHMPWpBADoAACAAQbw9akEAOgAAIABBuD1qQQE2AgAgAEHAPWpCADcCACAAQcg9akEAOgAAIABB5D1qQQA6AAAgAEHUPWpBADoAACAAQdA9akEBNgIAIABB2D1qQgA3AgAgAEHgPWpBADoAACAAQeg9akEBNgIAIABB7D1qQQA6AAAgAEH8PWpBADoAACAAQfg9akEAOgAAIABB8D1qQgA3AgAgAEGAPmpBATYCACAAQZQ+akEAOgAAIABBhD5qQQA6AAAgAEGIPmpCADcCACAAQZA+akEAOgAAIABBmD5qQQE2AgAgAEGsPmpBADoAACAAQZw+akEAOgAAIABBoD5qQgA3AgAgAEGoPmpBADoAACAAQbA+akEBNgIAIABBxD5qQQA6AAAgAEG0PmpBADoAACAAQcA+akEAOgAAIABBuD5qQgA3AgAgAEHIPmpBATYCACAAQcw+akEAOgAAIABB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";
+
+    const I18N = {
+      "en-GB": {
+        title: "Blauer Sand",
+        soundOff: "Sound off",
+        soundOn: "Sound on",
+        debug: "Debug (F9)",
+        hint: "Click the blue sand patch to manifest your chosen shape by will.",
+        sceneTitle: "Scene & Playback",
+        leitmotif: "Leitmotif",
+        dissolve: "Dissolve",
+        pause: "Pause",
+        play: "Play",
+        step: "+1 Step",
+        shapeTitle: "Intend a Shape",
+        shapeLounger: "Lounger",
+        shapeBench: "Bench",
+        shapeTable: "Table",
+        shapeShelter: "Shelter",
+        shapeWall: "Wall",
+        shapeFlat: "Flatten",
+        orientTitle: "Orientation",
+        slotsTitle: "Slots (1–6 Human / AI)",
+        telemetryTitle: "Ada SPARK Kernel",
+        tick: "Tick",
+        grains: "Total grains",
+        formed: "Formed",
+        hash: "State hash",
+        footer: "Running compiled Ada SPARK WebAssembly kernel. Press F9 or Debug to download a diagnostic report.",
+        debugSaved: "Debug report downloaded (F9)."
+      },
+      de: {
+        title: "Blauer Sand",
+        soundOff: "Ton aus",
+        soundOn: "Ton an",
+        debug: "Debug (F9)",
+        hint: "Klicke auf das blaue Sandfeld, um die gewählte Form per Wille zu formen.",
+        sceneTitle: "Szene & Steuerung",
+        leitmotif: "Leitmotiv",
+        dissolve: "Auflösen",
+        pause: "Pause",
+        play: "Start",
+        step: "+1 Schritt",
+        shapeTitle: "Form wünschen",
+        shapeLounger: "Liege",
+        shapeBench: "Bank",
+        shapeTable: "Tisch",
+        shapeShelter: "Schutzbogen",
+        shapeWall: "Mauer",
+        shapeFlat: "Glätten",
+        orientTitle: "Ausrichtung",
+        slotsTitle: "Plätze (1–6 Mensch / KI)",
+        telemetryTitle: "Ada-SPARK-Kern",
+        tick: "Schritt",
+        grains: "Körner gesamt",
+        formed: "Geformt",
+        hash: "Zustands-Hash",
+        footer: "Läuft direkt im kompilierten Ada-SPARK-WebAssembly-Kern. F9 oder Debug lädt einen Diagnosebericht.",
+        debugSaved: "Diagnosebericht geladen (F9)."
+      },
+      es: {
+        title: "Blauer Sand",
+        soundOff: "Sin sonido",
+        soundOn: "Sonido activo",
+        debug: "Debug (F9)",
+        hint: "Haz clic en la arena azul para manifestar la forma elegida por voluntad.",
+        sceneTitle: "Escena y reproducción",
+        leitmotif: "Leitmotiv",
+        dissolve: "Disolver",
+        pause: "Pausa",
+        play: "Reanudar",
+        step: "+1 Paso",
+        shapeTitle: "Elegir forma",
+        shapeLounger: "Tumbona",
+        shapeBench: "Banco",
+        shapeTable: "Mesa",
+        shapeShelter: "Refugio",
+        shapeWall: "Muro",
+        shapeFlat: "Aplanar",
+        orientTitle: "Orientación",
+        slotsTitle: "Plazas (1–6 Humano / IA)",
+        telemetryTitle: "Núcleo Ada SPARK",
+        tick: "Paso",
+        grains: "Granos totales",
+        formed: "Formado",
+        hash: "Hash estado",
+        footer: "Ejecutando el núcleo Ada SPARK compilado en WebAssembly. F9 o Debug descarga el informe.",
+        debugSaved: "Informe de diagnóstico descargado (F9)."
+      },
+      fr: {
+        title: "Blauer Sand",
+        soundOff: "Son coupé",
+        soundOn: "Son actif",
+        debug: "Debug (F9)",
+        hint: "Cliquez sur le sable bleu pour manifester la forme voulue par la pensée.",
+        sceneTitle: "Scène et lecture",
+        leitmotif: "Leitmotiv",
+        dissolve: "Dissoudre",
+        pause: "Pause",
+        play: "Lecture",
+        step: "+1 Pas",
+        shapeTitle: "Choisir une forme",
+        shapeLounger: "Transat",
+        shapeBench: "Banc",
+        shapeTable: "Table",
+        shapeShelter: "Abri",
+        shapeWall: "Mur",
+        shapeFlat: "Aplanir",
+        orientTitle: "Orientation",
+        slotsTitle: "Places (1–6 Humain / IA)",
+        telemetryTitle: "Noyau Ada SPARK",
+        tick: "Pas",
+        grains: "Grains totaux",
+        formed: "Formé",
+        hash: "Hash d'état",
+        footer: "Noyau Ada SPARK compilé en WebAssembly. F9 ou Debug télécharge le rapport.",
+        debugSaved: "Rapport de diagnostic téléchargé (F9)."
+      }
+    };
+
+    let lang = "en-GB";
+    let soundOn = false;
+    let audioCtx = null;
+    let playing = true;
+    let selectedShape = 1;
+    let selectedOrient = 0;
+    let selectedSlot = 1;
+    let wasm = null;
+    let gridW = 40;
+    let gridH = 24;
+    let frameCount = 0;
+    const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const canvas = document.getElementById("scene");
+    const ctx = canvas.getContext("2d");
+
+    // Pre-generate deterministic starfield
+    const stars = [];
+    let seed = 133742;
+    function nextRand() {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    }
+    for (let i = 0; i < 220; i++) {
+      stars.push({
+        x: nextRand() * canvas.width,
+        y: nextRand() * 215,
+        r: 0.5 + nextRand() * 1.4,
+        phase: nextRand() * Math.PI * 2,
+        tint: nextRand() > 0.78 ? "#9cc9ff" : "#e8f0ff"
+      });
+    }
+
+    function playTone(freq, dur) {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (_) {}
+    }
+
+    function applyI18n() {
+      const dict = I18N[lang] || I18N["en-GB"];
+      document.documentElement.lang = lang;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (key === "soundOff") {
+          el.textContent = soundOn ? dict.soundOn : dict.soundOff;
+        } else if (key === "pause") {
+          el.textContent = playing ? dict.pause : dict.play;
+        } else if (dict[key]) {
+          el.textContent = dict[key];
+        }
+      });
+    }
+
+    // Perspective projection from grid (gx, gy, elevation) -> canvas (px, py)
+    function project(gx, gy, elev) {
+      const u = (gx + 0.5) / gridW; // 0..1
+      const v = (gy + 0.5) / gridH; // 0..1 (0 = canyon rim, 1 = foreground)
+      const topY = 265;
+      const botY = 495;
+      const pyBase = topY + v * (botY - topY);
+      const halfSpanTop = 270;
+      const halfSpanBot = 415;
+      const halfSpan = halfSpanTop + v * (halfSpanBot - halfSpanTop);
+      const cx = canvas.width * 0.45;
+      const px = cx + (u - 0.5) * 2 * halfSpan;
+      const py = pyBase - elev * (0.95 + v * 0.35);
+      return { x: px, y: py, scale: 0.72 + v * 0.42 };
+    }
+
+    function unproject(px, py) {
+      const topY = 265;
+      const botY = 495;
+      const v = (py - topY) / (botY - topY);
+      if (v < 0 || v > 1) return null;
+      const halfSpan = 270 + v * (415 - 270);
+      const cx = canvas.width * 0.45;
+      const u = ((px - cx) / (2 * halfSpan)) + 0.5;
+      if (u < 0 || u > 1) return null;
+      const gx = Math.min(gridW - 1, Math.max(0, Math.floor(u * gridW)));
+      const gy = Math.min(gridH - 1, Math.max(0, Math.floor(v * gridH)));
+      return { gx, gy };
+    }
+
+    function drawBackground() {
+      // Night sky gradient
+      const sky = ctx.createLinearGradient(0, 0, 0, 260);
+      sky.addColorStop(0, "#02040c");
+      sky.addColorStop(0.55, "#07112b");
+      sky.addColorStop(1, "#0e1d3f");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, canvas.width, 265);
+
+      // Subtle Milky Way diagonal glow
+      ctx.save();
+      ctx.translate(390, 100);
+      ctx.rotate(-0.55);
+      const mw = ctx.createRadialGradient(0, 0, 10, 0, 0, 210);
+      mw.addColorStop(0, "rgba(74, 130, 255, 0.22)");
+      mw.addColorStop(0.5, "rgba(44, 88, 196, 0.08)");
+      mw.addColorStop(1, "rgba(10, 20, 50, 0)");
+      ctx.fillStyle = mw;
+      ctx.fillRect(-240, -70, 480, 140);
+      ctx.restore();
+
+      // Stars
+      for (const s of stars) {
+        const twinkle = reducedMotion ? 0.85 : 0.6 + 0.4 * Math.sin(frameCount * 0.03 + s.phase);
+        ctx.globalAlpha = twinkle;
+        ctx.fillStyle = s.tint;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // Distant canyon abyss (right/center background)
+      const abyss = ctx.createLinearGradient(0, 215, 0, 540);
+      abyss.addColorStop(0, "#0a152e");
+      abyss.addColorStop(1, "#03060f");
+      ctx.fillStyle = abyss;
+      ctx.fillRect(0, 215, canvas.width, 325);
+
+      // Far right canyon wall silhouette
+      ctx.fillStyle = "#111622";
+      ctx.beginPath();
+      ctx.moveTo(520, 218);
+      ctx.lineTo(900, 212);
+      ctx.lineTo(900, 540);
+      ctx.lineTo(660, 540);
+      ctx.lineTo(590, 360);
+      ctx.closePath();
+      ctx.fill();
+
+      // Left canyon rim mesa (where the blue sand patch sits)
+      const rim = ctx.createLinearGradient(0, 235, 0, 540);
+      rim.addColorStop(0, "#171d29");
+      rim.addColorStop(0.4, "#111722");
+      rim.addColorStop(1, "#090d14");
+      ctx.fillStyle = rim;
+      ctx.beginPath();
+      ctx.moveTo(0, 222);
+      ctx.lineTo(485, 228);
+      ctx.lineTo(640, 295);
+      ctx.lineTo(745, 390);
+      ctx.lineTo(670, 540);
+      ctx.lineTo(0, 540);
+      ctx.closePath();
+      ctx.fill();
+
+      // Rim cliff highlight
+      ctx.strokeStyle = "rgba(110, 150, 220, 0.14)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(485, 228);
+      ctx.lineTo(640, 295);
+      ctx.lineTo(745, 390);
+      ctx.stroke();
+    }
+
+    function drawSandAndPeople() {
+      if (!wasm) return;
+
+      // Soft blue ambient glow beneath the sand patch
+      const glow = ctx.createRadialGradient(405, 375, 40, 405, 375, 320);
+      glow.addColorStop(0, "rgba(24, 96, 255, 0.25)");
+      glow.addColorStop(1, "rgba(24, 96, 255, 0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(40, 230, 740, 290);
+
+      // Draw back-to-front (painter's algorithm)
+      for (let gy = 0; gy < gridH; gy++) {
+        for (let gx = 0; gx < gridW; gx++) {
+          const g = wasm.bs_get_grain(gx, gy);
+          if (g <= 0) continue;
+          const t = wasm.bs_get_target(gx, gy);
+          const pBase = project(gx, gy, 0);
+          const pTop = project(gx, gy, g);
+          const cellW = 14.5 * pBase.scale;
+          const cellH = 8.5 * pBase.scale;
+
+          // Column body (side shading for elevated shapes)
+          if (g > 14) {
+            const grad = ctx.createLinearGradient(pTop.x, pTop.y, pBase.x, pBase.y);
+            grad.addColorStop(0, "#3b8bff");
+            grad.addColorStop(0.5, "#154fe0");
+            grad.addColorStop(1, "#0b2a8c");
+            ctx.fillStyle = grad;
+            ctx.fillRect(pTop.x - cellW * 0.55, pTop.y, cellW * 1.1, (pBase.y - pTop.y) + cellH * 0.4);
+          }
+
+          // Top grain surface
+          const lum = Math.min(82, 34 + g * 0.85);
+          ctx.fillStyle = `hsl(220, 95%, ${lum}%)`;
+          ctx.beginPath();
+          ctx.ellipse(pTop.x, pTop.y, cellW * 0.62, cellH * 0.55, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Biophoton shimmer when grains are actively migrating
+          if (g !== t && !reducedMotion && ((gx * 7 + gy * 13 + frameCount) % 5 === 0)) {
+            ctx.fillStyle = "rgba(180, 230, 255, 0.85)";
+            ctx.fillRect(pTop.x - 1.5, pTop.y - 3, 3, 3);
+          }
+        }
+
+        // Draw people on this row for proper depth ordering
+        for (let s = 1; s <= 6; s++) {
+          const ctrl = wasm.bs_get_slot_control(s);
+          if (ctrl === 0) continue;
+          const sx = wasm.bs_get_slot_x(s);
+          const sy = wasm.bs_get_slot_y(s);
+          if (sy !== gy) continue;
+          const gHere = wasm.bs_get_grain(sx, sy);
+          const posture = wasm.bs_get_slot_posture(s); // 0=walk, 1=stand, 2=sit, 3=stargaze
+          const p = project(sx, sy, gHere);
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          // Subtle rim-lit silhouette
+          ctx.fillStyle = ctrl === 1 ? "#1b2742" : "#152038";
+          ctx.strokeStyle = ctrl === 1 ? "#7fc0ff" : "#5688c9";
+          ctx.lineWidth = 1.5;
+
+          if (posture >= 2) {
+            // Reclining / stargazing figure on lounger
+            ctx.beginPath();
+            ctx.ellipse(0, -10, 9 * p.scale, 13 * p.scale, -0.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(-2 * p.scale, -25 * p.scale, 6 * p.scale, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          } else {
+            // Standing / walking figure
+            ctx.beginPath();
+            ctx.roundRect(-6 * p.scale, -28 * p.scale, 12 * p.scale, 26 * p.scale, 5);
+            ctx.fill();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(0, -35 * p.scale, 6 * p.scale, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          // Slot tag
+          ctx.fillStyle = "#b8d8ff";
+          ctx.font = "10px ui-monospace, monospace";
+          ctx.textAlign = "center";
+          ctx.fillText(ctrl === 1 ? `H${s}` : `AI${s}`, 0, -45 * p.scale);
+          ctx.restore();
+        }
+      }
+    }
+
+    function updateTelemetry() {
+      if (!wasm) return;
+      document.getElementById("st-tick").textContent = String(wasm.bs_get_tick());
+      document.getElementById("st-grains").textContent = String(wasm.bs_get_total_grains());
+      document.getElementById("st-formed").textContent = wasm.bs_get_formation_pct() + "%";
+      document.getElementById("st-hash").textContent = (wasm.bs_get_hash() >>> 0).toString(16).padStart(8, "0");
+    }
+
+    function renderSlotButtons() {
+      if (!wasm) return;
+      const box = document.getElementById("slot-buttons");
+      box.innerHTML = "";
+      for (let s = 1; s <= 6; s++) {
+        const ctrl = wasm.bs_get_slot_control(s);
+        const tag = ctrl === 1 ? "H" : ctrl === 2 ? "AI" : "—";
+        const btn = document.createElement("button");
+        btn.className = "slot-btn" + (s === selectedSlot ? " active" : "");
+        btn.textContent = `#${s} ${tag}`;
+        btn.title = "Click to select slot; double-click to cycle Empty / Human / AI";
+        btn.addEventListener("click", () => {
+          selectedSlot = s;
+          renderSlotButtons();
+        });
+        btn.addEventListener("dblclick", () => {
+          const next = (ctrl + 1) % 3;
+          wasm.bs_cmd_set_slot(s, next, 12 + s * 4, 15);
+          playTone(440 + next * 90, 0.12);
+          renderSlotButtons();
+          updateTelemetry();
+        });
+        box.appendChild(btn);
+      }
+    }
+
+    function downloadDebugReport() {
+      if (!wasm) return;
+      const slots = [];
+      for (let s = 1; s <= 6; s++) {
+        slots.push({
+          slot: s,
+          control: wasm.bs_get_slot_control(s),
+          x: wasm.bs_get_slot_x(s),
+          y: wasm.bs_get_slot_y(s),
+          posture: wasm.bs_get_slot_posture(s)
+        });
+      }
+      const manifests = [];
+      for (let i = 1; i <= 12; i++) {
+        if (wasm.bs_get_manifest_active(i) === 1) {
+          manifests.push({
+            index: i,
+            owner: wasm.bs_get_manifest_owner(i),
+            shape: wasm.bs_get_manifest_shape(i),
+            x: wasm.bs_get_manifest_x(i),
+            y: wasm.bs_get_manifest_y(i),
+            orient: wasm.bs_get_manifest_orient(i)
+          });
+        }
+      }
+      const report = {
+        format: "blauer-sand-debug-v1",
+        version: VERSION_STAMP,
+        timestamp: new Date().toISOString(),
+        language: lang,
+        reducedMotion,
+        soundOn,
+        tick: wasm.bs_get_tick(),
+        totalGrains: wasm.bs_get_total_grains(),
+        formationPercent: wasm.bs_get_formation_pct(),
+        stateHash: (wasm.bs_get_hash() >>> 0).toString(16).padStart(8, "0"),
+        slots,
+        manifests,
+        userAgent: navigator.userAgent
+      };
+      const blob = new Blob([JSON.stringify(report, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `blauer-sand-debug-${report.tick}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+
+      const toast = document.getElementById("debug-toast");
+      toast.textContent = (I18N[lang] || I18N["en-GB"]).debugSaved;
+      toast.style.display = "block";
+      setTimeout(() => { toast.style.display = "none"; }, 2200);
+    }
+
+    // Wire UI events
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        lang = btn.getAttribute("data-lang");
+        document.querySelectorAll(".lang-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        applyI18n();
+      });
+    });
+
+    document.getElementById("btn-sound").addEventListener("click", () => {
+      soundOn = !soundOn;
+      applyI18n();
+      if (soundOn) playTone(520, 0.14);
+    });
+
+    document.getElementById("btn-debug").addEventListener("click", downloadDebugReport);
+    window.addEventListener("keydown", (ev) => {
+      if (ev.key === "F9") {
+        ev.preventDefault();
+        downloadDebugReport();
+      }
+    });
+
+    document.getElementById("btn-leitmotif").addEventListener("click", () => {
+      if (!wasm) return;
+      wasm.bs_init_leitmotif();
+      playTone(392, 0.18);
+      renderSlotButtons();
+      updateTelemetry();
+    });
+
+    document.getElementById("btn-dissolve").addEventListener("click", () => {
+      if (!wasm) return;
+      wasm.bs_cmd_dissolve();
+      playTone(262, 0.22);
+      updateTelemetry();
+    });
+
+    document.getElementById("btn-play").addEventListener("click", () => {
+      playing = !playing;
+      applyI18n();
+    });
+
+    document.getElementById("btn-step").addEventListener("click", () => {
+      if (!wasm) return;
+      wasm.bs_step(1);
+      updateTelemetry();
+    });
+
+    document.querySelectorAll("#shape-buttons button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedShape = Number(btn.getAttribute("data-shape"));
+        document.querySelectorAll("#shape-buttons button").forEach((b) => b.classList.toggle("active", b === btn));
+      });
+    });
+
+    document.querySelectorAll("#orient-buttons button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedOrient = Number(btn.getAttribute("data-orient"));
+        document.querySelectorAll("#orient-buttons button").forEach((b) => b.classList.toggle("active", b === btn));
+      });
+    });
+
+    canvas.addEventListener("mousemove", (ev) => {
+      const rect = canvas.getBoundingClientRect();
+      const px = (ev.clientX - rect.left) * (canvas.width / rect.width);
+      const py = (ev.clientY - rect.top) * (canvas.height / rect.height);
+      const cell = unproject(px, py);
+      document.getElementById("hover-coord").textContent = cell ? `(${cell.gx}, ${cell.gy})` : "—";
+    });
+
+    canvas.addEventListener("click", (ev) => {
+      if (!wasm) return;
+      const rect = canvas.getBoundingClientRect();
+      const px = (ev.clientX - rect.left) * (canvas.width / rect.width);
+      const py = (ev.clientY - rect.top) * (canvas.height / rect.height);
+      const cell = unproject(px, py);
+      if (!cell) return;
+      if (wasm.bs_get_slot_control(selectedSlot) === 0) {
+        wasm.bs_cmd_set_slot(selectedSlot, 1, cell.gx, Math.min(gridH - 1, cell.gy + 3));
+      }
+      wasm.bs_cmd_manifest(selectedSlot, selectedShape, cell.gx, cell.gy, selectedOrient);
+      playTone(selectedShape === 0 ? 280 : 480 + selectedShape * 40, 0.16);
+      renderSlotButtons();
+      updateTelemetry();
+    });
+
+    function tickLoop() {
+      frameCount++;
+      if (wasm && playing && frameCount % (reducedMotion ? 16 : 6) === 0) {
+        wasm.bs_step(1);
+        updateTelemetry();
+      }
+      drawBackground();
+      drawSandAndPeople();
+      requestAnimationFrame(tickLoop);
+    }
+
+    async function boot() {
+      const bin = Uint8Array.from(atob(WASM_B64), (c) => c.charCodeAt(0));
+      const { instance } = await WebAssembly.instantiate(bin, {
+        env: {
+          bs_js_trap(line) {
+            console.error("Ada last-chance trap at line", line);
+          }
+        }
+      });
+      wasm = instance.exports;
+      gridW = wasm.bs_grid_w();
+      gridH = wasm.bs_grid_h();
+      wasm.bs_init_leitmotif();
+      // Advance a few initial ticks so the loungers are already rising on first paint
+      wasm.bs_step(18);
+      applyI18n();
+      renderSlotButtons();
+      updateTelemetry();
+      requestAnimationFrame(tickLoop);
+    }
+
+    boot();
+  })();
+  </script>
+</body>
+</html>

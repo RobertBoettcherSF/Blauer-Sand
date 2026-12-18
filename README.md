@@ -2,46 +2,73 @@
 
 ![Three people on loungers formed from blue sand at the rim of a canyon, looking at the stars](docs/images/blauer-sand-leitmotif.jpg)
 
-Ada SPARK implementation of self-organizing, biophoton-responsive sand for sustainable habitats. A vision of device-free, intuitive technology.
+An **Ada SPARK** simulation of programmable matter made of grain-sized blue nanites that respond to human will.
 
-Inspired by a dream: A field of blue sand that shapes itself into furniture, walls, or shields in response to human presence—no external devices required.
-
----
-
-## Vision
-BlauerSand is a **programmable matter** concept where nanotech sand particles autonomously organize into structures (e.g., chairs, walls, or protective barriers) based on human biophotons, heat, or movement. It represents a **key technology of advanced civilizations**, enabling sustainable, device-free living spaces that harmonize with nature.
-
-### Key Principles:
-- **Device-Free**: Reacts to natural human signals (biophotons, electromagnetic fields).
-- **Self-Sustaining**: Energy from solar (blue light), piezoelectricity, or chemical reactions.
-- **Minimalist**: Only forms structures where needed—no overuse.
-- **Symbiotic**: Coexists with ecosystems without disruption.
+Three people walk up to the rim of a canyon at night and decide to sit down. Beneath them lies a small patch of blue sand. By their intention, the grains rise smoothly into three pool-style loungers — two together on the left and one on the right — while they sit back and watch the stars. Because the nanites follow whatever people intend to manifest, the loungers are only the opening scene: any participant can intend a lounger, bench, table, shelter, wall, or flatten the sand again at any spot on the patch.
 
 ---
 
-## Technical Foundation
-- **Material**: Silicon-based nanoparticles (like computer chips) with self-replicating capabilities.
-- **Energy**: Solar (blue light absorption), piezoelectricity (movement), or ambient chemical reactions.
-- **Control**: Biophoton detection (cellular light emissions) or electromagnetic field sensing.
-- **Language**: **Ada SPARK** (for formal verification and reliability).
+## Try It in the Browser
+
+The browser demo (`docs/index.html`) runs the **compiled Ada SPARK kernel in WebAssembly** directly in your browser — no server or install required. You can watch the leitmotif scene form, dissolve it back into flat blue sand, or pick any shape and click the sand patch to manifest it yourself.
+
+- **GitHub Pages** *(available once published and GitHub Pages is enabled)*: `https://robertboettchersf.github.io/Blauer-Sand/`
+- **Commit-pinned githack link** *(available after publishing)*: `https://rawcdn.githack.com/RobertBoettcherSF/Blauer-Sand/<commit-sha>/docs/index.html`
+- **Local preview**: open `docs/index.html` directly in a modern browser.
+
+---
+
+## Design & Architecture
+
+- **Human will as commands**: every intention (manifest a shape at a place and orientation, dissolve, move, or configure a slot) enters through a single deterministic `Apply_Command` path.
+- **Strict grain conservation**: every simulation step moves discrete grains from surplus cells to deficit cells while conserving total sand mass.
+- **Multiplayer & save-ready from day one**: 1 to 6 interchangeable Human or AI player slots, simulation state separated from rendering and input, and a deterministic, versioned 2049-byte binary state serializer with checksum verification.
+- **Formal contracts**: SPARK contracts in `kern/*.ads` tagged with `--  INV: Name` and cross-checked bidirectionally against `docs/kern-vertraege.md`.
+- **Native & WebAssembly equivalence**: the same plain-Ada kernel compiles natively (0 warnings on GNAT 12.3 and GNAT 14) and to WebAssembly, with automated bit-exact state-hash verification.
 
 ---
 
 ## Project Structure
-- `src/`: Ada SPARK source code for sand grain and swarm logic.
-- `tests/`: Formal verification tests for logic correctness.
-- `docs/`: Vision, technical specs, and background research.
-- `simulation/`: (Optional) Python scripts for visualizing sand behavior.
+
+- `kern/`: SPARK-annotated Ada simulation kernel (`bs_types`, `bs_shapes`, `bs_sim`, `bs_codec`).
+- `host/`: integer-only C/WebAssembly host ABI (`bs_host`) and minimal WASM runtime handler (`host/wasm/`).
+- `tests/`: plain-Ada test suites (`test_kern`, bidirectional contract check `test_inv_docs`, and native ABI smoke test `test_host_smoke`).
+- `docs/`: leitmotif artwork (`docs/images/`), kernel contract catalogue (`docs/kern-vertraege.md`), glossary (`docs/GLOSSARY.md`), version stamp (`docs/version.txt`), and self-contained browser demo (`docs/index.html`).
+- `web/`: browser demo HTML template (`web/template.html`).
+- `tools/`: WebAssembly build and native-vs-WASM hash verification scripts (`build_wasm.sh`, `wasm_check.mjs`).
+- `blauer_sand.gpr`: GNAT project file for SPARK / GNATprove analysis.
+- `run-tests.sh`: single test entry point.
+- `CONTRIBUTING.md`: contribution guidelines.
 
 ---
 
 ## Getting Started
-### Prerequisites
-- [GNAT Community Edition](https://www.adacore.com/download) (Ada SPARK compiler)
-- Git
 
-### Setup
+### Prerequisites
+
+- GNAT Ada compiler (tested with GNAT 12.3 and GNAT 14)
+- Git
+- *(Optional, for rebuilding WebAssembly)* AdaWebPack (`llvm-gcc --target=wasm32`), `wasm-ld`, and Node.js
+
+### Setup & Running Tests
+
 1. Clone the repository:
    ```bash
-   git clone https://github.com/RobertBoettcherSF/BlauerSand.git
-   cd BlauerSand
+   git clone https://github.com/RobertBoettcherSF/Blauer-Sand.git
+   cd Blauer-Sand
+   ```
+2. Run the full test suite:
+   ```bash
+   ./run-tests.sh
+   ```
+   To test with a specific compiler:
+   ```bash
+   GNATMAKE=gnatmake-14 ./run-tests.sh
+   ```
+   Each suite prints one summary line, ending with `smoke ok`. The exit code is the verdict.
+
+---
+
+## License
+
+MIT License — see [LICENSE](LICENSE).
