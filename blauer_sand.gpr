@@ -1,0 +1,7 @@
+project Blauer_Sand is
+   for Source_Dirs use ("kern");
+   for Object_Dir use "obj/spark";
+   package Compiler is
+      for Default_Switches ("Ada") use ("-gnat2022", "-gnata", "-gnatwa", "-gnatwe");
+   end Compiler;
+end Blauer_Sand;

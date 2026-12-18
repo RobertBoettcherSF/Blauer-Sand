@@ -1,5 +1,8 @@
-# Object file
+# Object files
 *.o
 
 # Ada Library Information
 *.ali
+
+# Local build and proof outputs
+obj/
