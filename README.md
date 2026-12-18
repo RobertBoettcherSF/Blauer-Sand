@@ -12,8 +12,7 @@ Three people walk up to the rim of a canyon at night and decide to sit down. Ben
 
 The browser demo (`docs/index.html`) runs the **compiled Ada SPARK kernel in WebAssembly** directly in your browser — no server or install required. You can watch the leitmotif scene form, dissolve it back into flat blue sand, or pick any shape and click the sand patch to manifest it yourself.
 
-- **GitHub Pages** *(available once published and GitHub Pages is enabled)*: `https://robertboettchersf.github.io/Blauer-Sand/`
-- **Commit-pinned githack link** *(available after publishing)*: `https://rawcdn.githack.com/RobertBoettcherSF/Blauer-Sand/<commit-sha>/docs/index.html`
+- **Browser demo** (commit-pinned link to the published build): [https://rawcdn.githack.com/RobertBoettcherSF/Blauer-Sand/c999294474763a70a960ebc946b2a8cd3a238666/docs/index.html](https://rawcdn.githack.com/RobertBoettcherSF/Blauer-Sand/c999294474763a70a960ebc946b2a8cd3a238666/docs/index.html)
 - **Local preview**: open `docs/index.html` directly in a modern browser.
 
 ---
