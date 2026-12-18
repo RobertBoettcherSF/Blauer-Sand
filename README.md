@@ -1,4 +1,7 @@
 # Blauer-Sand
+
+![Three people on loungers formed from blue sand at the rim of a canyon, looking at the stars](docs/images/blauer-sand-leitmotif.jpg)
+
 Ada SPARK implementation of self-organizing, biophoton-responsive sand for sustainable habitats. A vision of device-free, intuitive technology.
 
 Inspired by a dream: A field of blue sand that shapes itself into furniture, walls, or shields in response to human presence—no external devices required.
